@@ -32,3 +32,16 @@ export async function load() {
   const data = await (await fetch('data/programmes.json')).json();
   return { generated: data.generated, programmes: data.programmes.map(prepare) };
 }
+
+const THEMES = { '': ['◐', 'Theme: auto'], light: ['☀', 'Theme: light'], dark: ['☾', 'Theme: dark'] };
+export function initTheme() {
+  const btn = $('#theme'), html = document.documentElement;
+  const show = () => { const [icon, label] = THEMES[html.dataset.theme || '']; btn.textContent = icon; btn.title = label; btn.setAttribute('aria-label', label); };
+  btn.onclick = () => {
+    const keys = Object.keys(THEMES), next = keys[(keys.indexOf(html.dataset.theme || '') + 1) % keys.length];
+    html.dataset.theme = next;
+    localStorage.setItem('em-theme', next);
+    show();
+  };
+  show();
+}

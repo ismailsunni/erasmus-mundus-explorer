@@ -6,6 +6,7 @@
 <title>Insights · Erasmus Mundus Explorer</title>
 <meta name="description" content="Erasmus Mundus Joint Masters in numbers: deadlines, tuition, scholarships, countries, universities and fields.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+<script>document.documentElement.dataset.theme = localStorage.getItem("em-theme") || "";</script>
 <link rel="stylesheet" href="style.css">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4e2f8be-91ae-48a3-a1ba-0b50d7485e05"></script>
 </head>
@@ -13,7 +14,7 @@
 <header class="top">
   <div class="brand">
     <h1>Erasmus Mundus Explorer</h1>
-    <nav class="nav"><a href="./">Explore</a><a href="insights.html" aria-current="page">Insights</a></nav>
+    <nav class="nav"><a href="./">Explore</a><a href="insights.html" aria-current="page">Insights</a><button id="theme" class="theme-btn" type="button"></button></nav>
     <p class="sub">The catalogue in numbers<span id="generated"></span> · click any bar to see those programmes</p>
   </div>
 </header>

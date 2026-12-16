@@ -1,4 +1,6 @@
-import { $, esc, eur, fmtDate, TODAY, load } from './common.js';
+import { $, esc, eur, fmtDate, TODAY, load, initTheme } from './common.js';
+
+initTheme();
 
 const { generated, programmes: all } = await load();
 $('#generated').textContent = generated ? ` · updated ${fmtDate(generated)}` : '';

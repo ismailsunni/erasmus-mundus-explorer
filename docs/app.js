@@ -1,4 +1,6 @@
-import { $, esc, eur, fmtDate, daysUntil, TODAY, load } from './common.js';
+import { $, esc, eur, fmtDate, daysUntil, TODAY, load, initTheme } from './common.js';
+
+initTheme();
 
 const FACETS = ['fields', 'duration', 'countries', 'universities', 'languages', 'years'];
 let all = [];
@@ -79,15 +81,15 @@ function card(p) {
 }
 
 function table(list) {
-  const th = (key, label) => `<th class="sortable ${state.sort === key ? 'on' : ''}" data-sort="${key}" aria-sort="${state.sort === key ? (state.desc ? 'descending' : 'ascending') : 'none'}"><button>${label}<i>${state.sort === key ? (state.desc ? '▼' : '▲') : '↕'}</i></button></th>`;
-  return `<div class="table-wrap"><table><thead><tr><th></th>${th('title', 'Programme')}${th('deadline', 'Deadline')}${th('duration', 'Duration')}${th('scholarship', 'Scholarship')}${th('tuition', 'Tuition non‑EU')}${th('tuitionEu', 'Tuition EU')}${th('countries', 'Countries')}${th('fields', 'Fields')}</tr></thead><tbody>${list.map(p => {
+  const th = (key, label, cls = '') => `<th class="sortable ${cls} ${state.sort === key ? 'on' : ''}" data-sort="${key}" aria-sort="${state.sort === key ? (state.desc ? 'descending' : 'ascending') : 'none'}"><button>${label}<i>${state.sort === key ? (state.desc ? '▼' : '▲') : '↕'}</i></button></th>`;
+  return `<div class="table-wrap"><table><thead><tr><th></th>${th('title', 'Programme')}${th('deadline', 'Deadline')}${th('duration', 'Duration', 'opt')}${th('scholarship', 'Scholarship', 'opt')}${th('tuition', 'Tuition non‑EU')}${th('tuitionEu', 'Tuition EU', 'opt')}${th('countries', 'Countries', 'opt')}${th('fields', 'Fields', 'opt')}</tr></thead><tbody>${list.map(p => {
     const d = p.details || {};
-    return `<tr data-id="${esc(p.id)}"><td>${star(p)}</td><td><strong>${esc(p.acronym)}</strong><br><span class="muted">${esc(p.title)}</span></td>
+    return `<tr data-id="${esc(p.id)}"><td>${star(p)}</td><td class="prog"><strong>${esc(p.acronym)}</strong><span class="muted">${esc(p.title)}</span></td>
       <td class="nowrap">${p.deadline ? `<span class="${p.deadline < TODAY ? 'muted' : ''}">${fmtDate(p.deadline)}</span>` : '<span class="muted">–</span>'}</td>
-      <td class="nowrap">${esc(p.duration[0]?.split(' / ')[0] || '')}</td>
-      <td>${d.scholarship_monthly_eur ? eur(d.scholarship_monthly_eur) + '/mo' : d.scholarship_available ? 'Yes' : '<span class="muted">–</span>'}</td>
-      <td>${eur(p.tuition) || '<span class="muted">–</span>'}</td><td>${eur(d.tuition_eu_eur_year) || '<span class="muted">–</span>'}</td>
-      <td>${esc(p.countries.join(', '))}</td><td>${esc(p.fields.join(', '))}</td></tr>`;
+      <td class="nowrap opt">${esc(p.duration[0]?.split(' / ')[0] || '')}</td>
+      <td class="opt">${d.scholarship_monthly_eur ? eur(d.scholarship_monthly_eur) + '/mo' : d.scholarship_available ? 'Yes' : '<span class="muted">–</span>'}</td>
+      <td>${eur(p.tuition) || '<span class="muted">–</span>'}</td><td class="opt">${eur(d.tuition_eu_eur_year) || '<span class="muted">–</span>'}</td>
+      <td class="opt">${esc(p.countries.join(', '))}</td><td class="opt">${esc(p.fields.join(', '))}</td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
 
@@ -153,6 +155,7 @@ function syncControls() {
   $('#o-tuition').textContent = state.tuition < 30000 ? eur(state.tuition) : 'any';
   $('#sort').value = $(`#sort option[value=${state.sort}]`) ? state.sort : '';
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
+  $('.sort').hidden = state.view === 'table';
   document.querySelector(`[name=cmode][value=${state.cmode}]`).checked = true;
 }
 
@@ -181,7 +184,7 @@ function readHash() {
   state.tuition = +h.get('tuition') || 30000;
   state.sort = SORTS[h.get('sort')] ? h.get('sort') : 'deadline';
   state.desc = h.has('dir') ? h.get('dir') === 'desc' : DESC_FIRST.has(state.sort);
-  state.view = h.get('view') === 'table' && innerWidth > 900 ? 'table' : 'cards';
+  state.view = h.get('view') === 'table' ? 'table' : 'cards';
   return h.get('p');
 }
 
