@@ -176,7 +176,7 @@ function writeHash() {
 
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
-  state.q = h.get('q') || '';
+  state.q = (h.get('q') || '').toLowerCase();
   for (const f of FACETS) state.sel[f] = new Set(h.get(f)?.split('|').filter(Boolean) || []);
   for (const k of ['upcoming', 'scholarship', 'shortlist']) state[k] = h.get(k) === '1';
   state.cmode = h.get('cmode') === 'all' ? 'all' : 'any';

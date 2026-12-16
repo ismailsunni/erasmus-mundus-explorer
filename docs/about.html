@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Erasmus Mundus Explorer</title>
+<meta name="description" content="Who made the Erasmus Mundus Explorer, where the data comes from, and how to report a problem.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+<script>document.documentElement.dataset.theme = localStorage.getItem("em-theme") || "";</script>
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="a4e2f8be-91ae-48a3-a1ba-0b50d7485e05"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Erasmus Mundus Explorer</h1>
+    <nav class="nav"><a href="./">Explore</a><a href="insights.html">Insights</a><a href="about.html" aria-current="page">About</a><button id="theme" class="theme-btn" type="button"></button></nav>
+    <p class="sub">Who made this, where the data comes from, and how to help</p>
+  </div>
+</header>
+
+<main class="about">
+  <h2>Why this exists</h2>
+  <p>The <a href="https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en" target="_blank" rel="noopener">official Erasmus Mundus catalogue</a> lists every Joint Master, but it is hard to search and compare. Deadlines, tuition fees and scholarship amounts sit on each programme's own website. This explorer puts them in one place so you can filter, sort and shortlist programmes.</p>
+
+  <h2>Who made it</h2>
+  <p>Hi, I'm <a href="https://ismailsunni.id" target="_blank" rel="noopener">Ismail Sunni</a>. In 2018 I got an Erasmus Mundus scholarship for the <a href="./#q=GeoTech">Master in Geospatial Technologies (GeoTech)</a>. It changed my life, so I built this to help the next applicants find their programme.</p>
+
+  <h2>Where the data comes from</h2>
+  <ul>
+    <li>The programme list, countries, universities, fields and duration come from the official EACEA catalogue.</li>
+    <li>Deadlines, fees, scholarship amounts, languages and entry requirements are extracted automatically from each programme's website, with the help of an AI model. They can be outdated or wrong.</li>
+    <li>Data last updated: <span id="generated">—</span>.</li>
+  </ul>
+  <p class="note">This is an unofficial, personal project. It is not affiliated with the European Commission, EACEA or any university. <strong>Always check the official programme website before you apply.</strong></p>
+
+  <h2>Found a problem?</h2>
+  <p>Wrong deadline, missing programme, broken link or an idea for a feature? Please <a href="https://github.com/ismailsunni/erasmus-mundus-explorer/issues/new" target="_blank" rel="noopener">open an issue on GitHub</a>. The <a href="https://github.com/ismailsunni/erasmus-mundus-explorer" target="_blank" rel="noopener">source code</a> is open, and pull requests are welcome.</p>
+
+  <p>Good luck with your application! 🎓</p>
+</main>
+
+<footer>
+  Unofficial explorer · <a href="https://github.com/ismailsunni/erasmus-mundus-explorer/issues/new" target="_blank" rel="noopener">Report an issue</a> · <a href="https://github.com/ismailsunni/erasmus-mundus-explorer" target="_blank" rel="noopener">Source</a>
+</footer>
+
+<script type="module">
+import { $, fmtDate, load, initTheme } from './common.js';
+initTheme();
+const { generated } = await load();
+if (generated) $('#generated').textContent = fmtDate(generated);
+</script>
+</body>
+</html>

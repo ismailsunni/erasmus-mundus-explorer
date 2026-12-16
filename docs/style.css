@@ -188,6 +188,10 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px
 
 /* Insights */
 .insights { max-width: 1280px; margin: 0 auto; padding: 24px 28px; }
+.about { max-width: 720px; margin: 0 auto; padding: 16px 28px 8px; line-height: 1.6; }
+.about h2 { font-size: 18px; margin: 28px 0 6px; }
+.about a { color: var(--accent); }
+.about .note { padding: 12px 16px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
 .tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; color: var(--text); text-decoration: none; }
 a.tile:hover { border-color: var(--accent); }
