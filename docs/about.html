@@ -7,19 +7,24 @@
 <meta name="description" content="Who made the Erasmus Mundus Explorer, where the data comes from, and how to report a problem.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
 <script>document.documentElement.dataset.theme = localStorage.getItem("em-theme") || "";</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4e2f8be-91ae-48a3-a1ba-0b50d7485e05"></script>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <h1>Erasmus Mundus Explorer</h1>
-    <nav class="nav"><a href="./">Explore</a><a href="insights.html">Insights</a><a href="about.html" aria-current="page">About</a><button id="theme" class="theme-btn" type="button"></button></nav>
-    <p class="sub">Who made this, where the data comes from, and how to help</p>
-  </div>
-</header>
+<header class="appbar"><div class="wrap">
+  <a class="logo" href="./"><span class="mark" data-icon="cap"></span><span>Erasmus Mundus <b>Explorer</b></span></a>
+  <nav class="nav"><a href="./">Explore</a><a href="insights.html">Insights</a><a href="about.html" aria-current="page">About</a></nav>
+  <button id="theme" class="icon-btn" type="button"></button>
+</div></header>
+<section class="hero small"><div class="wrap narrow">
+  <h1>About this project</h1>
+  <p class="sub">Who made it, where the data comes from, and how to help.</p>
+</div></section>
 
-<main class="about">
+<main class="about wrap narrow">
   <h2>Why this exists</h2>
   <p>The <a href="https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en" target="_blank" rel="noopener">official Erasmus Mundus catalogue</a> lists every Joint Master, but it is hard to search and compare. Deadlines, tuition fees and scholarship amounts sit on each programme's own website. This explorer puts them in one place so you can filter, sort and shortlist programmes.</p>
 
@@ -40,13 +45,14 @@
   <p>Good luck with your application! 🎓</p>
 </main>
 
-<footer>
-  Unofficial explorer · <a href="https://github.com/ismailsunni/erasmus-mundus-explorer/issues/new" target="_blank" rel="noopener">Report an issue</a> · <a href="https://github.com/ismailsunni/erasmus-mundus-explorer" target="_blank" rel="noopener">Source</a>
-</footer>
+<footer class="site-foot"><div class="wrap">
+  <span>Unofficial project, not affiliated with the European Commission or EACEA. Details are extracted automatically and may be wrong — always confirm on the programme website.</span>
+  <nav><a href="about.html">About</a><a href="https://github.com/ismailsunni/erasmus-mundus-explorer/issues/new" target="_blank" rel="noopener">Report an issue</a><a href="https://github.com/ismailsunni/erasmus-mundus-explorer" target="_blank" rel="noopener">Source</a></nav>
+</div></footer>
 
 <script type="module">
-import { $, fmtDate, load, initTheme } from './common.js';
-initTheme();
+import { $, fmtDate, load, initPage } from './common.js';
+initPage();
 const { generated } = await load();
 if (generated) $('#generated').textContent = fmtDate(generated);
 </script>

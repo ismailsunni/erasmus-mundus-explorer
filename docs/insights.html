@@ -7,29 +7,34 @@
 <meta name="description" content="Erasmus Mundus Joint Masters in numbers: deadlines, tuition, scholarships, countries, universities and fields.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
 <script>document.documentElement.dataset.theme = localStorage.getItem("em-theme") || "";</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4e2f8be-91ae-48a3-a1ba-0b50d7485e05"></script>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <h1>Erasmus Mundus Explorer</h1>
-    <nav class="nav"><a href="./">Explore</a><a href="insights.html" aria-current="page">Insights</a><a href="about.html">About</a><button id="theme" class="theme-btn" type="button"></button></nav>
-    <p class="sub">The catalogue in numbers<span id="generated"></span> · click any bar to see those programmes</p>
-  </div>
-</header>
+<header class="appbar"><div class="wrap">
+  <a class="logo" href="./"><span class="mark" data-icon="cap"></span><span>Erasmus Mundus <b>Explorer</b></span></a>
+  <nav class="nav"><a href="./">Explore</a><a href="insights.html" aria-current="page">Insights</a><a href="about.html">About</a></nav>
+  <button id="theme" class="icon-btn" type="button"></button>
+</div></header>
+<section class="hero small"><div class="wrap">
+  <h1>The catalogue in numbers</h1>
+  <p class="sub">Deadlines, fees, scholarships, countries and universities across all programmes<span id="generated"></span>. Click any bar to see those programmes.</p>
+</div></section>
 
-<main class="insights">
+<main class="insights wrap">
   <section class="tiles" id="tiles"></section>
   <section class="charts" id="charts"></section>
 </main>
 
 <div id="tip" class="tip" role="tooltip" hidden></div>
 
-<footer>
-  Figures are computed from the catalogue and from details extracted automatically from programme websites; "n" is the number of programmes where the value was found.
-  · <a href="about.html">About</a> · <a href="https://github.com/ismailsunni/erasmus-mundus-explorer/issues/new" target="_blank" rel="noopener">Report an issue</a> · <a href="https://github.com/ismailsunni/erasmus-mundus-explorer" target="_blank" rel="noopener">Source</a>
-</footer>
+<footer class="site-foot"><div class="wrap">
+  <span>Unofficial project, not affiliated with the European Commission or EACEA. Details are extracted automatically and may be wrong — always confirm on the programme website.</span>
+  <nav><a href="about.html">About</a><a href="https://github.com/ismailsunni/erasmus-mundus-explorer/issues/new" target="_blank" rel="noopener">Report an issue</a><a href="https://github.com/ismailsunni/erasmus-mundus-explorer" target="_blank" rel="noopener">Source</a></nav>
+</div></footer>
 
 <script src="insights.js" type="module"></script>
 </body>

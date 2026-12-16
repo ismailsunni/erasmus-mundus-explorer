@@ -7,28 +7,31 @@
 <meta name="description" content="Search and filter every Erasmus Mundus Joint Master by field, country, university, deadline, scholarship and tuition.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
 <script>document.documentElement.dataset.theme = localStorage.getItem("em-theme") || "";</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="a4e2f8be-91ae-48a3-a1ba-0b50d7485e05"></script>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <h1>Erasmus Mundus Explorer</h1>
-    <nav class="nav"><a href="./" aria-current="page">Explore</a><a href="insights.html">Insights</a><a href="about.html">About</a><button id="theme" class="theme-btn" type="button"></button></nav>
-    <p class="sub"><span id="count-total">…</span> joint master programmes · data from the <a href="https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en" target="_blank" rel="noopener">EACEA catalogue</a> and programme websites<span id="generated"></span></p>
-  </div>
-  <div class="search">
-    <input id="q" type="search" placeholder="Search title, topic, university, city…  ( / )" autocomplete="off">
-  </div>
-</header>
+<header class="appbar"><div class="wrap">
+  <a class="logo" href="./"><span class="mark" data-icon="cap"></span><span>Erasmus Mundus <b>Explorer</b></span></a>
+  <nav class="nav"><a href="./" aria-current="page">Explore</a><a href="insights.html">Insights</a><a href="about.html">About</a></nav>
+  <button id="theme" class="icon-btn" type="button"></button>
+</div></header>
+<section class="hero"><div class="wrap">
+  <h1>Find your Erasmus Mundus master</h1>
+  <p class="sub">Search <b id="count-total">…</b> joint master programmes — with deadlines, scholarships and fees gathered from each programme's website<span id="generated"></span>.</p>
+  <label class="search" data-icon="search"><input id="q" type="search" placeholder="Search by topic, university, city…" autocomplete="off" aria-label="Search programmes"><kbd>/</kbd></label>
+</div></section>
 
-<div class="layout">
+<div class="layout wrap">
   <div id="backdrop" class="backdrop"></div>
   <aside id="filters" class="filters" aria-label="Filters">
     <div class="filters-head">
       <strong>Filters</strong>
       <button id="clear" class="link">Clear all</button>
-      <button id="close-filters" class="icon only-mobile" aria-label="Close filters">✕</button>
+      <button id="close-filters" class="icon-btn only-mobile" data-icon="x" aria-label="Close filters"></button>
     </div>
     <div class="filters-body">
       <details open>
@@ -36,7 +39,7 @@
         <div class="toggles">
           <label class="toggle"><input type="checkbox" id="f-upcoming"><span>Upcoming deadline</span></label>
           <label class="toggle"><input type="checkbox" id="f-scholarship"><span>Scholarship</span></label>
-          <label class="toggle"><input type="checkbox" id="f-shortlist"><span>★ Shortlist <em id="shortlist-count">0</em></span></label>
+          <label class="toggle"><input type="checkbox" id="f-shortlist"><span>Shortlist <em id="shortlist-count">0</em></span></label>
         </div>
         <label class="range">Deadline before<input type="date" id="f-deadline-before"></label>
         <label class="range">Max non‑EU tuition / year <output id="o-tuition">any</output>
@@ -64,11 +67,10 @@
 
   <main>
     <div class="toolbar">
-      <button id="open-filters" class="btn only-mobile">⚙ Filters <span class="pill" id="active-count"></span></button>
-      <span id="result-count" class="muted"></span>
-      <div class="chips" id="chips"></div>
+      <button id="open-filters" class="btn only-mobile" data-icon="sliders">Filters <span class="pill" id="active-count"></span></button>
+      <span id="result-count"></span>
       <div class="spacer"></div>
-      <label class="sort">Sort
+      <label class="sort"><span>Sort by</span>
         <select id="sort">
           <option value="" hidden>Custom</option>
           <option value="deadline">Deadline (soonest)</option>
@@ -79,23 +81,24 @@
         </select>
       </label>
       <div class="seg" role="group" aria-label="View">
-        <button data-view="cards" class="on">Cards</button>
-        <button data-view="table">Table</button>
+        <button data-view="cards" class="on" data-icon="grid" title="Cards"><span>Cards</span></button>
+        <button data-view="table" data-icon="list" title="Table"><span>Table</span></button>
       </div>
-      <button id="export" class="btn" title="Download the current results as CSV">CSV</button>
+      <button id="export" class="icon-btn bordered" data-icon="download" title="Download results as CSV" aria-label="Download CSV"></button>
     </div>
+    <div class="chips" id="chips"></div>
 
     <div id="results"></div>
     <p id="empty" class="empty" hidden>No programme matches these filters.</p>
   </main>
 </div>
 
-<dialog id="detail"></dialog>
+<dialog id="detail" class="drawer"></dialog>
 
-<footer>
-  Unofficial explorer. Details are extracted automatically from programme websites and may be outdated or wrong — always confirm on the official programme site before applying.
-  · <a href="about.html">About</a> · <a href="https://github.com/ismailsunni/erasmus-mundus-explorer/issues/new" target="_blank" rel="noopener">Report an issue</a> · <a href="https://github.com/ismailsunni/erasmus-mundus-explorer" target="_blank" rel="noopener">Source</a>
-</footer>
+<footer class="site-foot"><div class="wrap">
+  <span>Unofficial project, not affiliated with the European Commission or EACEA. Details are extracted automatically and may be wrong — always confirm on the programme website.</span>
+  <nav><a href="about.html">About</a><a href="https://github.com/ismailsunni/erasmus-mundus-explorer/issues/new" target="_blank" rel="noopener">Report an issue</a><a href="https://github.com/ismailsunni/erasmus-mundus-explorer" target="_blank" rel="noopener">Source</a></nav>
+</div></footer>
 
 <script src="app.js" type="module"></script>
 </body>
