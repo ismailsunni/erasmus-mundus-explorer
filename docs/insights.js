@@ -56,16 +56,16 @@ const fields = facet('fields');
 const topCountry = facet('countries', 1)[0];
 
 const CHARTS = [
-  { title: 'When are the deadlines?', note: busiest.value ? `${busiest.display} is the busiest month, with ${busiest.value} deadlines.` : '', rows: deadlineRows, type: 'col', n: upcoming.length, unit: 'deadlines' },
-  { title: 'Non‑EU tuition per year', note: `Most paid programmes charge between €6k and €12k a year.`, rows: tuitionRows, type: 'col', n: tuitions.length },
-  { title: 'Programme length', note: `${pct(all.filter(p => p.duration[0]?.startsWith('24')).length)} of programmes last two years.`, rows: facet('duration').map(r => ({ ...r, display: r.label.replace(' / ', ' · ') })), n: all.filter(p => p.duration.length).length },
-  { title: 'Fields of study', note: `${fields[0].label} leads, with ${fields[0].value} programmes.`, rows: fields, n: N, limit: 12 },
-  { title: 'Host countries', note: `${topCountry.label} takes part in ${pct(topCountry.value)} of all programmes.`, rows: facet('countries'), n: N, limit: 15 },
-  { title: 'Most active universities', note: 'Number of programmes each institution is a partner in.', rows: facet('universities'), n: N, limit: 15 },
-  { title: 'Universities per consortium', note: `A typical programme is run by ${median(all.map(p => p.universities.length))} universities.`, rows: partnerRows, type: 'col', n: N },
-  { title: 'Teaching languages', note: `${pct(tally(all, p => p.languages).find(r => r.label === 'English')?.value || 0, all.filter(p => p.languages.length).length)} of programmes stating a language teach in English; some add a second one.`, rows: facet('languages'), n: all.filter(p => p.languages.length).length, limit: 10 },
-  { title: 'Minimum IELTS score', note: `The most common requirement is IELTS ${tally(ielts.map(x => ({ x })), o => o.x)[0]?.label.toFixed(1)}.`, rows: ieltsRows, type: 'col', n: ielts.length },
-  { title: 'Selection year', note: 'Year the programme was (re)selected for EU funding.', rows: facet('years').sort((a, b) => a.label - b.label), type: 'col', n: N },
+  { group: 'Applying', title: 'When are the deadlines?', note: busiest.value ? `${busiest.display} is the busiest month, with ${busiest.value} deadlines.` : '', rows: deadlineRows, type: 'col', n: upcoming.length, unit: 'deadlines' },
+  { group: 'Applying', title: 'Non‑EU tuition per year', note: `Most paid programmes charge between €6k and €12k a year.`, rows: tuitionRows, type: 'col', n: tuitions.length },
+  { group: 'Applying', title: 'Minimum IELTS score', note: `The most common requirement is IELTS ${tally(ielts.map(x => ({ x })), o => o.x)[0]?.label.toFixed(1)}.`, rows: ieltsRows, type: 'col', n: ielts.length },
+  { group: 'Applying', title: 'Programme length', note: `${pct(all.filter(p => p.duration[0]?.startsWith('24')).length)} of programmes last two years.`, rows: facet('duration').sort((a, b) => parseInt(a.label) - parseInt(b.label)).map(r => ({ ...r, display: r.label.split(' / ')[0] })), type: 'col', n: all.filter(p => p.duration.length).length },
+  { group: 'Subjects & languages', title: 'Fields of study', note: `${fields[0].label} leads, with ${fields[0].value} programmes.`, rows: fields, n: N, limit: 10 },
+  { group: 'Subjects & languages', title: 'Teaching languages', note: `${pct(tally(all, p => p.languages).find(r => r.label === 'English')?.value || 0, all.filter(p => p.languages.length).length)} of programmes stating a language teach in English; some add a second one.`, rows: facet('languages'), n: all.filter(p => p.languages.length).length, limit: 10 },
+  { group: 'Countries & universities', title: 'Host countries', note: `${topCountry.label} takes part in ${pct(topCountry.value)} of all programmes.`, rows: facet('countries'), n: N, limit: 12 },
+  { group: 'Countries & universities', title: 'Most active universities', note: 'Number of programmes each institution is a partner in.', rows: facet('universities'), n: N, limit: 12 },
+  { group: 'Consortia', title: 'Universities per consortium', note: `A typical programme is run by ${median(all.map(p => p.universities.length))} universities.`, rows: partnerRows, type: 'col', n: N },
+  { group: 'Consortia', title: 'Selection year', note: 'Year the programme was (re)selected for EU funding.', rows: facet('years').sort((a, b) => a.label - b.label), type: 'col', n: N },
 ];
 
 const tip = $('#tip');
@@ -87,7 +87,10 @@ function chart(c, i) {
     <footer><span>n = ${c.n}</span>${c.limit && c.rows.length > c.limit && !c.table ? `<button class="link" data-more>${c.expanded ? 'Show top ' + c.limit : 'Show all ' + c.rows.length}</button>` : ''}</footer>
   </article>`;
 }
-const draw = () => { $('#charts').innerHTML = CHARTS.map(chart).join(''); };
+const draw = () => {
+  const groups = [...new Set(CHARTS.map(c => c.group))];
+  $('#charts').innerHTML = groups.map(g => `<section class="group"><h2>${esc(g)}</h2><div class="grid">${CHARTS.map((c, i) => c.group === g ? chart(c, i) : '').join('')}</div></section>`).join('');
+};
 draw();
 
 $('#charts').addEventListener('click', e => {

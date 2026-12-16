@@ -280,12 +280,14 @@ a.tile:hover { border-color: var(--accent); }
 .tile strong { font-size: 30px; line-height: 1.15; letter-spacing: -.03em; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tile span { font-size: 14px; font-weight: 600; }
 .tile small { color: var(--muted); font-size: 12px; }
-.charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 16px; align-items: start; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px 14px; box-shadow: var(--shadow); }
+.group { margin-top: 36px; }
+.group > h2 { font-size: 20px; letter-spacing: -.02em; margin: 0 0 14px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.panel { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px 14px; box-shadow: var(--shadow); }
 .panel > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .panel h2 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
 .panel .note { margin: 2px 0 16px; color: var(--muted); font-size: 13px; }
-.panel > footer { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 12px; }
+.panel > footer { margin-top: auto; padding-top: 12px; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
 .rows { display: flex; flex-direction: column; gap: 4px; }
 .row { display: grid; grid-template-columns: minmax(90px, 38%) 1fr 36px; gap: 10px; align-items: center; color: var(--text); text-decoration: none; font-size: 13px; border-radius: 4px; padding: 1px 0; }
 .row .l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -305,6 +307,8 @@ a.tile:hover { border-color: var(--accent); }
 .tip { position: absolute; z-index: 30; background: var(--text); color: var(--bg); font-size: 12px; padding: 5px 9px; border-radius: 6px; pointer-events: none; white-space: nowrap; box-shadow: var(--shadow-lg); }
 @media (max-width: 900px) {
   .tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .group { margin-top: 28px; }
   .tile { padding: 12px 14px; }
   .tile strong { font-size: 24px; }
   .panel { padding: 16px 14px 12px; }
