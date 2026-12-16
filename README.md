@@ -3,7 +3,7 @@
 A faster, filterable explorer for the [EACEA Erasmus Mundus catalogue](https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en),
 enriched with details pulled from each programme's own website (deadlines, scholarship, tuition, languages, mobility path, entry requirements…).
 
-**Live:** https://ismailsunni.github.io/erasmus-mundus-explorer/
+**Live:** https://ismailsunni.id/erasmus-mundus-explorer/
 
 - Full-text search across titles, summaries, universities, cities and specialisations
 - Filters with live counts: field, duration, country (any / all), university, teaching language, selection year,

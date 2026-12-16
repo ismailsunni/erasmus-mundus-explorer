@@ -104,19 +104,30 @@ function table(list) {
   }).join('')}</tbody></table></div>`;
 }
 
+const expanded = new Set();
 function renderFacets() {
   for (const f of FACETS) {
-    const box = $(`[data-facet="${f}"] .opts`);
+    const sec = $(`[data-facet="${f}"]`), box = $('.opts', sec), sel = state.sel[f];
     const counts = new Map();
     for (const p of all) if (matches(p, f)) for (const v of new Set(p[f])) counts.set(v, (counts.get(v) || 0) + 1);
     const values = [...new Set(all.flatMap(p => p[f]))];
     values.sort(f === 'years' ? (a, b) => b - a : f === 'duration' ? undefined : (a, b) => (counts.get(b) || 0) - (counts.get(a) || 0) || a.localeCompare(b));
-    const filter = $(`[data-facet="${f}"] .opt-search`)?.value.toLowerCase() || '';
-    box.innerHTML = values.filter(v => !filter || v.toLowerCase().includes(filter) || state.sel[f].has(v)).map(v => {
-      const n = counts.get(v) || 0, on = state.sel[f].has(v);
-      return `<label class="opt ${!n && !on ? 'zero' : ''}"><input type="checkbox" data-f="${f}" value="${esc(v)}" ${on ? 'checked' : ''}><span>${esc(v)}</span><em>${n}</em></label>`;
-    }).join('');
+    const filter = $('.opt-search', sec)?.value.toLowerCase() || '';
+    let shown = values.filter(v => !filter || v.toLowerCase().includes(filter) || sel.has(v));
+    const limit = +sec.dataset.limit, hidden = limit && !filter && !expanded.has(f) ? Math.max(0, shown.length - limit) : 0;
+    if (hidden) shown = [...shown.slice(0, limit), ...shown.slice(limit).filter(v => sel.has(v))];
+    const pills = sec.dataset.style === 'pills';
+    box.className = pills ? 'opts pills' : 'opts';
+    box.innerHTML = shown.map(v => {
+      const n = counts.get(v) || 0, on = sel.has(v), label = f === 'duration' ? v.split(' / ')[0] : v;
+      return `<label class="opt ${!n && !on ? 'zero' : ''}" title="${esc(v)}"><input type="checkbox" data-f="${f}" value="${esc(v)}" ${on ? 'checked' : ''}>${pills ? `<span>${esc(label)} <small>${n}</small></span>` : `<span>${esc(label)}</span><em>${n}</em>`}</label>`;
+    }).join('') + (hidden ? `<button class="link more" data-more="${f}">Show all ${values.length}</button>` : limit && expanded.has(f) && !filter ? `<button class="link more" data-more="${f}">Show less</button>` : '');
+    $('.n', sec).textContent = sel.size || '';
+    if (sel.size) sec.open = true;
   }
+  const app = [state.upcoming, state.scholarship, state.shortlist, state.deadlineBefore, state.tuition < 30000].filter(Boolean).length;
+  $('[data-n="app"]').textContent = app || '';
+  $('#apply-filters').textContent = `Show ${current.length} programme${current.length === 1 ? '' : 's'}`;
 }
 
 function renderChips() {
@@ -181,7 +192,7 @@ function readHash() {
   state.deadlineBefore = h.get('before') || '';
   state.tuition = +h.get('tuition') || 30000;
   state.sort = SORTS[h.get('sort')] ? h.get('sort') : 'deadline';
-  state.view = h.get('view') === 'table' ? 'table' : 'cards';
+  state.view = h.get('view') === 'table' && innerWidth > 900 ? 'table' : 'cards';
   return h.get('p');
 }
 
@@ -268,8 +279,13 @@ function bind() {
   $('#sort').onchange = e => { state.sort = e.target.value; render(); };
   document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { state.view = b.dataset.view; render(); });
   $('#export').onclick = exportCsv;
-  $('#open-filters').onclick = () => document.body.classList.add('show-filters');
-  $('#close-filters').onclick = () => document.body.classList.remove('show-filters');
+  const sheet = open => document.body.classList.toggle('show-filters', open);
+  $('#open-filters').onclick = () => sheet(true);
+  $('#close-filters').onclick = $('#apply-filters').onclick = $('#backdrop').onclick = () => sheet(false);
+  $('#filters').addEventListener('click', e => {
+    const m = e.target.closest('[data-more]');
+    if (m) { expanded.has(m.dataset.more) ? expanded.delete(m.dataset.more) : expanded.add(m.dataset.more); renderFacets(); }
+  });
   $('#chips').onclick = e => {
     const c = e.target.closest('.chip');
     if (!c) return;

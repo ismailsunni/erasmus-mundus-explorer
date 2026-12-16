@@ -7,6 +7,7 @@
 <meta name="description" content="Search and filter every Erasmus Mundus Joint Master by field, country, university, deadline, scholarship and tuition.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
 <link rel="stylesheet" href="style.css">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="a4e2f8be-91ae-48a3-a1ba-0b50d7485e05"></script>
 </head>
 <body>
 <header class="top">
@@ -20,45 +21,48 @@
 </header>
 
 <div class="layout">
-  <aside id="filters" class="filters">
+  <div id="backdrop" class="backdrop"></div>
+  <aside id="filters" class="filters" aria-label="Filters">
     <div class="filters-head">
       <strong>Filters</strong>
       <button id="clear" class="link">Clear all</button>
       <button id="close-filters" class="icon only-mobile" aria-label="Close filters">✕</button>
     </div>
-
-    <section>
-      <h3>Application</h3>
-      <label class="check"><input type="checkbox" id="f-upcoming"> Deadline still upcoming</label>
-      <label class="check"><input type="checkbox" id="f-scholarship"> Offers EM scholarship</label>
-      <label class="check"><input type="checkbox" id="f-shortlist"> My shortlist only <span class="pill" id="shortlist-count">0</span></label>
-      <label class="range">Deadline before
-        <input type="date" id="f-deadline-before">
-      </label>
-      <label class="range">Max non‑EU tuition / year <output id="o-tuition">any</output>
-        <input type="range" id="f-tuition" min="0" max="30000" step="1000" value="30000">
-      </label>
-    </section>
-
-    <section data-facet="fields"><h3>Field of study</h3><div class="opts"></div></section>
-    <section data-facet="duration"><h3>Duration</h3><div class="opts"></div></section>
-    <section data-facet="countries">
-      <h3>Country <span class="mode"><label><input type="radio" name="cmode" value="any" checked> any</label><label><input type="radio" name="cmode" value="all"> all</label></span></h3>
-      <input class="opt-search" placeholder="Filter countries…">
-      <div class="opts scroll"></div>
-    </section>
-    <section data-facet="universities">
-      <h3>University</h3>
-      <input class="opt-search" placeholder="Filter universities…">
-      <div class="opts scroll"></div>
-    </section>
-    <section data-facet="languages"><h3>Teaching language</h3><div class="opts"></div></section>
-    <section data-facet="years"><h3>Selection year</h3><div class="opts"></div></section>
+    <div class="filters-body">
+      <details open>
+        <summary>Application <span class="n" data-n="app"></span></summary>
+        <div class="toggles">
+          <label class="toggle"><input type="checkbox" id="f-upcoming"><span>Upcoming deadline</span></label>
+          <label class="toggle"><input type="checkbox" id="f-scholarship"><span>Scholarship</span></label>
+          <label class="toggle"><input type="checkbox" id="f-shortlist"><span>★ Shortlist <em id="shortlist-count">0</em></span></label>
+        </div>
+        <label class="range">Deadline before<input type="date" id="f-deadline-before"></label>
+        <label class="range">Max non‑EU tuition / year <output id="o-tuition">any</output>
+          <input type="range" id="f-tuition" min="0" max="30000" step="1000" value="30000">
+        </label>
+      </details>
+      <details open data-facet="duration" data-style="pills"><summary>Duration <span class="n"></span></summary><div class="opts"></div></details>
+      <details open data-facet="fields" data-limit="8"><summary>Field of study <span class="n"></span></summary><div class="opts"></div></details>
+      <details data-facet="countries" data-limit="8">
+        <summary>Country <span class="n"></span></summary>
+        <div class="facet-tools"><input class="opt-search" placeholder="Search countries…">
+          <span class="mode" title="Match programmes in any or all selected countries"><label><input type="radio" name="cmode" value="any" checked>any</label><label><input type="radio" name="cmode" value="all">all</label></span></div>
+        <div class="opts"></div>
+      </details>
+      <details data-facet="universities" data-limit="8">
+        <summary>University <span class="n"></span></summary>
+        <div class="facet-tools"><input class="opt-search" placeholder="Search universities…"></div>
+        <div class="opts"></div>
+      </details>
+      <details data-facet="languages" data-style="pills"><summary>Teaching language <span class="n"></span></summary><div class="opts"></div></details>
+      <details data-facet="years" data-style="pills"><summary>Selection year <span class="n"></span></summary><div class="opts"></div></details>
+    </div>
+    <div class="filters-foot only-mobile"><button id="apply-filters" class="btn primary block">Show results</button></div>
   </aside>
 
   <main>
     <div class="toolbar">
-      <button id="open-filters" class="btn only-mobile">Filters <span class="pill" id="active-count"></span></button>
+      <button id="open-filters" class="btn only-mobile">⚙ Filters <span class="pill" id="active-count"></span></button>
       <span id="result-count" class="muted"></span>
       <div class="chips" id="chips"></div>
       <div class="spacer"></div>
