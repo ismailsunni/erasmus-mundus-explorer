@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erasmus Mundus Explorer</title>
+<meta name="description" content="Search and filter every Erasmus Mundus Joint Master by field, country, university, deadline, scholarship and tuition.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Erasmus Mundus Explorer</h1>
+    <p class="sub"><span id="count-total">…</span> joint master programmes · data from the <a href="https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en" target="_blank" rel="noopener">EACEA catalogue</a> and programme websites<span id="generated"></span></p>
+  </div>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search title, topic, university, city…  ( / )" autocomplete="off">
+  </div>
+</header>
+
+<div class="layout">
+  <aside id="filters" class="filters">
+    <div class="filters-head">
+      <strong>Filters</strong>
+      <button id="clear" class="link">Clear all</button>
+      <button id="close-filters" class="icon only-mobile" aria-label="Close filters">✕</button>
+    </div>
+
+    <section>
+      <h3>Application</h3>
+      <label class="check"><input type="checkbox" id="f-upcoming"> Deadline still upcoming</label>
+      <label class="check"><input type="checkbox" id="f-scholarship"> Offers EM scholarship</label>
+      <label class="check"><input type="checkbox" id="f-shortlist"> My shortlist only <span class="pill" id="shortlist-count">0</span></label>
+      <label class="range">Deadline before
+        <input type="date" id="f-deadline-before">
+      </label>
+      <label class="range">Max non‑EU tuition / year <output id="o-tuition">any</output>
+        <input type="range" id="f-tuition" min="0" max="30000" step="1000" value="30000">
+      </label>
+    </section>
+
+    <section data-facet="fields"><h3>Field of study</h3><div class="opts"></div></section>
+    <section data-facet="duration"><h3>Duration</h3><div class="opts"></div></section>
+    <section data-facet="countries">
+      <h3>Country <span class="mode"><label><input type="radio" name="cmode" value="any" checked> any</label><label><input type="radio" name="cmode" value="all"> all</label></span></h3>
+      <input class="opt-search" placeholder="Filter countries…">
+      <div class="opts scroll"></div>
+    </section>
+    <section data-facet="universities">
+      <h3>University</h3>
+      <input class="opt-search" placeholder="Filter universities…">
+      <div class="opts scroll"></div>
+    </section>
+    <section data-facet="languages"><h3>Teaching language</h3><div class="opts"></div></section>
+    <section data-facet="years"><h3>Selection year</h3><div class="opts"></div></section>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <button id="open-filters" class="btn only-mobile">Filters <span class="pill" id="active-count"></span></button>
+      <span id="result-count" class="muted"></span>
+      <div class="chips" id="chips"></div>
+      <div class="spacer"></div>
+      <label class="sort">Sort
+        <select id="sort">
+          <option value="deadline">Deadline (soonest)</option>
+          <option value="title">Title A–Z</option>
+          <option value="tuition">Tuition (lowest)</option>
+          <option value="year">Newest selection</option>
+          <option value="partners">Most universities</option>
+        </select>
+      </label>
+      <div class="seg" role="group" aria-label="View">
+        <button data-view="cards" class="on">Cards</button>
+        <button data-view="table">Table</button>
+      </div>
+      <button id="export" class="btn" title="Download the current results as CSV">CSV</button>
+    </div>
+
+    <div id="results"></div>
+    <p id="empty" class="empty" hidden>No programme matches these filters.</p>
+  </main>
+</div>
+
+<dialog id="detail"></dialog>
+
+<footer>
+  Unofficial explorer. Details are extracted automatically from programme websites and may be outdated or wrong — always confirm on the official programme site before applying.
+  · <a href="https://github.com/ismailsunni/erasmus-mundus-explorer" target="_blank" rel="noopener">Source</a>
+</footer>
+
+<script src="app.js" type="module"></script>
+</body>
+</html>
