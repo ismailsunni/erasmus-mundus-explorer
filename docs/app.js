@@ -1,37 +1,9 @@
-const FIELD_NAMES = {
-  AI: 'Artificial Intelligence', ARCH: 'Architecture', ELECTR: 'Electronics', ENER: 'Energy', FOOD: 'Food',
-  MATER: 'Materials', MECH: 'Mechanical Engineering', NUCL: 'Nuclear', QUANTIC: 'Quantum', SOUND: 'Sound & Acoustics',
-  SPACE: 'Space', WATER: 'Water', 'Agro (AGR)': 'Agriculture', 'Geo (GEO)': 'Geography', 'Med (MED)': 'Medicine & Health',
-  'Psycology (PSY)': 'Psychology',
-};
+import { $, esc, eur, fmtDate, daysUntil, TODAY, load } from './common.js';
+
 const FACETS = ['fields', 'duration', 'countries', 'universities', 'languages', 'years'];
-const SMALL = new Set(['of', 'de', 'di', 'da', 'del', 'della', 'des', 'du', 'la', 'le', 'and', 'en', 'for', 'the', 'i', 'y', 'e', 'et', 'zu', 'van', 'der', 'in', 'am', 'an', 'na', 'w', 'v']);
-const TODAY = new Date().toISOString().slice(0, 10);
-const $ = (s, el = document) => el.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-
-const fieldName = f => FIELD_NAMES[f] || f.replace(/\s*\([A-Z]+\)$/, '');
-const titleCase = s => s.toLowerCase().replace(/[\p{L}']+/gu, (w, i) =>
-  i && SMALL.has(w) ? w : w[0].toUpperCase() + w.slice(1)).replace(/\b(Ab|Sr|Gmbh|Oy|Crl|Kth|Ku|Ucl|Eth|Ntnu)\b/g, m => m.toUpperCase());
-const eur = n => n == null ? '' : n === 0 ? 'Free' : '€' + Math.round(n).toLocaleString('en');
-const fmtDate = d => d ? new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-const daysUntil = d => Math.round((new Date(d) - new Date(TODAY)) / 864e5);
-
 let all = [];
-const state = { q: '', sel: Object.fromEntries(FACETS.map(f => [f, new Set()])), cmode: 'any', upcoming: false, scholarship: false, shortlist: false, deadlineBefore: '', tuition: 30000, sort: 'deadline', view: 'cards' };
+const state = { q: '', sel: Object.fromEntries(FACETS.map(f => [f, new Set()])), cmode: 'any', upcoming: false, scholarship: false, shortlist: false, deadlineBefore: '', tuition: 30000, sort: 'deadline', desc: false, view: 'cards' };
 const shortlist = new Set(JSON.parse(localStorage.getItem('em-shortlist') || '[]'));
-
-function prepare(p) {
-  const d = p.details || {};
-  p.fields = p.fields.map(fieldName);
-  p.universities = p.universities.map(titleCase);
-  p.languages = (d.languages || []).map(l => l.trim().replace(/^\w/, c => c.toUpperCase())).filter(Boolean);
-  p.deadline = d.deadline_scholarship || d.deadline_self_funded || null;
-  p.tuition = d.tuition_non_eu_eur_year ?? null;
-  p.year = Math.max(0, ...p.years.map(Number));
-  p.hay = [p.title, p.acronym, d.summary, ...p.fields, ...p.universities, ...p.countries, ...(d.mobility || []), ...(d.specialisations || [])].join(' ').toLowerCase();
-  return p;
-}
 
 function matches(p, skip) {
   if (state.q && !state.q.split(/\s+/).every(t => p.hay.includes(t))) return false;
@@ -50,12 +22,26 @@ function matches(p, skip) {
 }
 
 const SORTS = {
-  title: (a, b) => a.title.localeCompare(b.title),
-  deadline: (a, b) => rankDeadline(a) - rankDeadline(b) || a.title.localeCompare(b.title),
-  tuition: (a, b) => (a.tuition ?? 1e9) - (b.tuition ?? 1e9),
-  year: (a, b) => b.year - a.year || a.title.localeCompare(b.title),
-  partners: (a, b) => b.universities.length - a.universities.length,
+  title: p => p.title.toLowerCase(),
+  deadline: p => rankDeadline(p),
+  duration: p => parseInt(p.duration[0]) || null,
+  scholarship: p => p.details?.scholarship_monthly_eur ?? null,
+  tuition: p => p.tuition,
+  tuitionEu: p => p.details?.tuition_eu_eur_year ?? null,
+  countries: p => p.countries.length || null,
+  fields: p => p.fields[0]?.toLowerCase() ?? null,
+  year: p => p.year || null,
+  partners: p => p.universities.length || null,
 };
+const DESC_FIRST = new Set(['year', 'partners', 'countries', 'scholarship']);
+function comparator(key, desc) {
+  const f = SORTS[key], dir = desc ? -1 : 1;
+  return (a, b) => {
+    const x = f(a), y = f(b);
+    if (x == null || y == null) return (x == null) - (y == null);
+    return (x < y ? -1 : x > y ? 1 : 0) * dir || a.title.localeCompare(b.title);
+  };
+}
 function rankDeadline(p) {
   if (!p.deadline) return 5e12;
   const t = new Date(p.deadline).getTime();
@@ -93,7 +79,8 @@ function card(p) {
 }
 
 function table(list) {
-  return `<div class="table-wrap"><table><thead><tr><th></th><th>Programme</th><th>Deadline</th><th>Duration</th><th>Scholarship</th><th>Tuition non‑EU</th><th>Tuition EU</th><th>Countries</th><th>Fields</th></tr></thead><tbody>${list.map(p => {
+  const th = (key, label) => `<th class="sortable ${state.sort === key ? 'on' : ''}" data-sort="${key}" aria-sort="${state.sort === key ? (state.desc ? 'descending' : 'ascending') : 'none'}"><button>${label}<i>${state.sort === key ? (state.desc ? '▼' : '▲') : '↕'}</i></button></th>`;
+  return `<div class="table-wrap"><table><thead><tr><th></th>${th('title', 'Programme')}${th('deadline', 'Deadline')}${th('duration', 'Duration')}${th('scholarship', 'Scholarship')}${th('tuition', 'Tuition non‑EU')}${th('tuitionEu', 'Tuition EU')}${th('countries', 'Countries')}${th('fields', 'Fields')}</tr></thead><tbody>${list.map(p => {
     const d = p.details || {};
     return `<tr data-id="${esc(p.id)}"><td>${star(p)}</td><td><strong>${esc(p.acronym)}</strong><br><span class="muted">${esc(p.title)}</span></td>
       <td class="nowrap">${p.deadline ? `<span class="${p.deadline < TODAY ? 'muted' : ''}">${fmtDate(p.deadline)}</span>` : '<span class="muted">–</span>'}</td>
@@ -144,7 +131,7 @@ function renderChips() {
 
 let current = [];
 function render() {
-  current = all.filter(p => matches(p)).sort(SORTS[state.sort]);
+  current = all.filter(p => matches(p)).sort(comparator(state.sort, state.desc));
   $('#results').className = state.view;
   $('#results').innerHTML = state.view === 'cards' ? current.map(card).join('') : table(current);
   $('#empty').hidden = current.length > 0;
@@ -164,7 +151,7 @@ function syncControls() {
   $('#f-deadline-before').value = state.deadlineBefore;
   $('#f-tuition').value = state.tuition;
   $('#o-tuition').textContent = state.tuition < 30000 ? eur(state.tuition) : 'any';
-  $('#sort').value = state.sort;
+  $('#sort').value = $(`#sort option[value=${state.sort}]`) ? state.sort : '';
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
   document.querySelector(`[name=cmode][value=${state.cmode}]`).checked = true;
 }
@@ -178,6 +165,7 @@ function writeHash() {
   if (state.deadlineBefore) h.set('before', state.deadlineBefore);
   if (state.tuition < 30000) h.set('tuition', state.tuition);
   if (state.sort !== 'deadline') h.set('sort', state.sort);
+  if (state.desc !== DESC_FIRST.has(state.sort)) h.set('dir', state.desc ? 'desc' : 'asc');
   if (state.view !== 'cards') h.set('view', state.view);
   if (openId) h.set('p', openId);
   history.replaceState(null, '', h.toString() ? '#' + h : location.pathname);
@@ -192,6 +180,7 @@ function readHash() {
   state.deadlineBefore = h.get('before') || '';
   state.tuition = +h.get('tuition') || 30000;
   state.sort = SORTS[h.get('sort')] ? h.get('sort') : 'deadline';
+  state.desc = h.has('dir') ? h.get('dir') === 'desc' : DESC_FIRST.has(state.sort);
   state.view = h.get('view') === 'table' && innerWidth > 900 ? 'table' : 'cards';
   return h.get('p');
 }
@@ -276,7 +265,12 @@ function bind() {
   $('#f-tuition').addEventListener('input', e => { state.tuition = +e.target.value; render(); });
   document.querySelectorAll('.opt-search').forEach(i => i.addEventListener('input', renderFacets));
   $('#clear').onclick = () => { for (const f of FACETS) state.sel[f].clear(); Object.assign(state, { q: '', upcoming: false, scholarship: false, shortlist: false, deadlineBefore: '', tuition: 30000, cmode: 'any' }); $('#q').value = ''; render(); };
-  $('#sort').onchange = e => { state.sort = e.target.value; render(); };
+  const setSort = (key, desc) => { state.sort = key; state.desc = desc; render(); };
+  $('#sort').onchange = e => setSort(e.target.value, DESC_FIRST.has(e.target.value));
+  $('#results').addEventListener('click', e => {
+    const th = e.target.closest('[data-sort]');
+    if (th) setSort(th.dataset.sort, state.sort === th.dataset.sort ? !state.desc : DESC_FIRST.has(th.dataset.sort));
+  });
   document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { state.view = b.dataset.view; render(); });
   $('#export').onclick = exportCsv;
   const sheet = open => document.body.classList.toggle('show-filters', open);
@@ -304,9 +298,8 @@ function bind() {
   $('#detail').addEventListener('close', () => { openId = null; writeHash(); });
 }
 
-const res = await fetch('data/programmes.json');
-const data = await res.json();
-all = data.programmes.map(prepare);
+const data = await load();
+all = data.programmes;
 $('#count-total').textContent = all.length;
 $('#generated').textContent = data.generated ? ` · updated ${fmtDate(data.generated)}` : '';
 const initial = readHash();

@@ -9,7 +9,8 @@ enriched with details pulled from each programme's own website (deadlines, schol
 - Filters with live counts: field, duration, country (any / all), university, teaching language, selection year,
   upcoming deadline, deadline before a date, max non-EU tuition, scholarship
 - Sort by soonest deadline, tuition, newest, number of universities
-- Card and table views, detail panel, shortlist (saved in your browser), CSV export, shareable URLs
+- Card and sortable table views, detail panel, shortlist (saved in your browser), CSV export, shareable URLs
+- Insights page: deadlines by month, tuition, duration, fields, countries, universities, languages, IELTS, consortium size
 
 Details are extracted automatically and can be wrong or outdated: always check the programme website.
 
