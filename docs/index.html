@@ -35,32 +35,39 @@
     </div>
     <div class="filters-body">
       <details open>
-        <summary>Application <span class="n" data-n="app"></span></summary>
+        <summary>Application <span class="n" data-n="app"></span><button type="button" class="link clr" data-clear="app" hidden>Clear</button></summary>
         <div class="toggles">
           <label class="toggle"><input type="checkbox" id="f-upcoming"><span>Upcoming deadline</span></label>
           <label class="toggle"><input type="checkbox" id="f-scholarship"><span>Scholarship</span></label>
           <label class="toggle"><input type="checkbox" id="f-shortlist"><span>Shortlist <em id="shortlist-count">0</em></span></label>
         </div>
-        <label class="range">Deadline before<input type="date" id="f-deadline-before"></label>
+        <div class="range"><label for="f-deadline-before">Deadline before</label>
+          <span class="date"><input id="f-deadline-before" placeholder="dd/mm/yyyy" inputmode="numeric" autocomplete="off"><button type="button" class="icon-btn" id="pick-date" data-icon="calendar" aria-label="Pick a date"></button><input type="date" id="f-deadline-picker" tabindex="-1" aria-hidden="true"></span></div>
         <label class="range">Max non‑EU tuition / year <output id="o-tuition">any</output>
           <input type="range" id="f-tuition" min="0" max="30000" step="1000" value="30000">
         </label>
       </details>
-      <details open data-facet="duration" data-style="pills"><summary>Duration <span class="n"></span></summary><div class="opts"></div></details>
-      <details open data-facet="fields" data-limit="8"><summary>Field of study <span class="n"></span></summary><div class="opts"></div></details>
+      <details open data-facet="duration" data-style="pills"><summary>Duration <span class="n"></span><button type="button" class="link clr" data-clear="duration" hidden>Clear</button></summary><div class="opts"></div></details>
+      <details open data-facet="fields" data-limit="8">
+        <summary>Field of study <span class="n"></span><button type="button" class="link clr" data-clear="fields" hidden>Clear</button></summary>
+        <div class="facet-tools"><input class="opt-search" placeholder="Search fields…">
+          <span class="mode" title="Match programmes with any or all selected fields"><label><input type="radio" name="m-fields" data-mode="fields" value="any" checked>any</label><label><input type="radio" name="m-fields" data-mode="fields" value="all">all</label></span></div>
+        <div class="opts"></div>
+      </details>
       <details data-facet="countries" data-limit="8">
-        <summary>Country <span class="n"></span></summary>
+        <summary>Country <span class="n"></span><button type="button" class="link clr" data-clear="countries" hidden>Clear</button></summary>
         <div class="facet-tools"><input class="opt-search" placeholder="Search countries…">
-          <span class="mode" title="Match programmes in any or all selected countries"><label><input type="radio" name="cmode" value="any" checked>any</label><label><input type="radio" name="cmode" value="all">all</label></span></div>
+          <span class="mode" title="Match programmes with any or all selected countries"><label><input type="radio" name="m-countries" data-mode="countries" value="any" checked>any</label><label><input type="radio" name="m-countries" data-mode="countries" value="all">all</label></span></div>
         <div class="opts"></div>
       </details>
       <details data-facet="universities" data-limit="8">
-        <summary>University <span class="n"></span></summary>
-        <div class="facet-tools"><input class="opt-search" placeholder="Search universities…"></div>
+        <summary>University <span class="n"></span><button type="button" class="link clr" data-clear="universities" hidden>Clear</button></summary>
+        <div class="facet-tools"><input class="opt-search" placeholder="Search universities…">
+          <span class="mode" title="Match programmes with any or all selected universities"><label><input type="radio" name="m-universities" data-mode="universities" value="any" checked>any</label><label><input type="radio" name="m-universities" data-mode="universities" value="all">all</label></span></div>
         <div class="opts"></div>
       </details>
-      <details data-facet="languages" data-style="pills"><summary>Teaching language <span class="n"></span></summary><div class="opts"></div></details>
-      <details data-facet="years" data-style="pills"><summary>Selection year <span class="n"></span></summary><div class="opts"></div></details>
+      <details data-facet="languages" data-style="pills"><summary>Teaching language <span class="n"></span><button type="button" class="link clr" data-clear="languages" hidden>Clear</button></summary><div class="opts"></div></details>
+      <details data-facet="years" data-style="pills"><summary>Selection year <span class="n"></span><button type="button" class="link clr" data-clear="years" hidden>Clear</button></summary><div class="opts"></div></details>
     </div>
     <div class="filters-foot only-mobile"><button id="apply-filters" class="btn primary block">Show results</button></div>
   </aside>

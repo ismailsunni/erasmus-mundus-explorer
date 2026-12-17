@@ -4,7 +4,7 @@ initPage();
 
 const FACETS = ['fields', 'duration', 'countries', 'universities', 'languages', 'years'];
 let all = [];
-const state = { q: '', sel: Object.fromEntries(FACETS.map(f => [f, new Set()])), cmode: 'any', upcoming: false, scholarship: false, shortlist: false, deadlineBefore: '', tuition: 30000, sort: 'deadline', desc: false, view: 'cards' };
+const state = { q: '', sel: Object.fromEntries(FACETS.map(f => [f, new Set()])), matchAll: new Set(), upcoming: false, scholarship: false, shortlist: false, deadlineBefore: '', tuition: 30000, sort: 'deadline', desc: false, view: 'cards' };
 const shortlist = new Set(JSON.parse(localStorage.getItem('em-shortlist') || '[]'));
 
 function matches(p, skip) {
@@ -17,7 +17,7 @@ function matches(p, skip) {
   for (const f of FACETS) {
     const sel = state.sel[f];
     if (f === skip || !sel.size) continue;
-    const ok = f === 'countries' && state.cmode === 'all' ? [...sel].every(v => p[f].includes(v)) : p[f].some(v => sel.has(v));
+    const ok = state.matchAll.has(f) ? [...sel].every(v => p[f].includes(v)) : p[f].some(v => sel.has(v));
     if (!ok) return false;
   }
   return true;
@@ -52,7 +52,7 @@ function rankDeadline(p) {
 
 function deadlineInfo(p) {
   if (!p.deadline) return { cls: 'muted', date: '', note: '' };
-  const n = daysUntil(p.deadline), date = fmtDate(p.deadline).replace(/ \d{4}$/, '');
+  const n = daysUntil(p.deadline), date = fmtDate(p.deadline);
   if (n < 0) return { cls: 'closed', date, note: 'Closed ' + p.deadline.slice(0, 4) };
   return { cls: n <= 14 ? 'urgent' : n <= 60 ? 'soon' : 'open', date, note: n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${n} days left` };
 }
@@ -61,12 +61,14 @@ function stats(p, extra = '') {
   return `<dl class="stats">
     <div title="${esc(fmtDate(p.deadline))}"><dt>Deadline</dt><dd>${dl.date || dash}${dl.note ? `<small class="st ${dl.cls}">${dl.note}</small>` : ''}</dd></div>
     <div><dt>Scholarship</dt><dd>${d.scholarship_monthly_eur ? `${eur(d.scholarship_monthly_eur)}<small>per month</small>` : d.scholarship_available ? 'Yes<small>see website</small>' : dash}</dd></div>
-    <div><dt>Tuition</dt><dd>${p.tuition != null ? `${eur(p.tuition)}${p.tuition ? '<small>non‑EU / year</small>' : ''}` : dash}</dd></div>${extra}
+    <div title="Non‑EU tuition per year"><dt>Tuition</dt><dd>${p.tuition != null ? `${eur(p.tuition)}${p.tuition ? '<small>/yr, non‑EU</small>' : ''}` : dash}</dd></div>${extra}
   </dl>`;
 }
 
 const star = p => `<button class="star ${shortlist.has(p.id) ? 'on' : ''}" data-star="${esc(p.id)}" title="Add to shortlist" aria-label="Shortlist" aria-pressed="${shortlist.has(p.id)}">${icon('star')}</button>`;
 const more = (a, n) => a.slice(0, n).join(' · ') + (a.length > n ? ` +${a.length - n}` : '');
+const regions = new Intl.DisplayNames('en', { type: 'region' }), ISO = { 'Cabo Verde': 'CV', 'Bosnia and Herzegovina': 'BA', Germany: 'DE', Serbia: 'RS', 'United Kingdom': 'GB' };
+for (let i = 0; i < 676; i++) { const c = String.fromCharCode(65 + i / 26, 65 + i % 26), n = regions.of(c); if (n !== c) ISO[n] ??= c; }
 
 function card(p) {
   const d = p.details || {};
@@ -93,7 +95,7 @@ function table(list) {
       <td class="nowrap hide-sm">${esc(p.duration[0]?.split(' / ')[0] || '')}</td>
       <td class="hide-sm">${d.scholarship_monthly_eur ? eur(d.scholarship_monthly_eur) + '/mo' : d.scholarship_available ? 'Yes' : '<span class="muted">–</span>'}</td>
       <td>${eur(p.tuition) || '<span class="muted">–</span>'}</td><td class="hide-sm">${eur(d.tuition_eu_eur_year) || '<span class="muted">–</span>'}</td>
-      <td class="hide-sm">${esc(p.countries.join(', '))}</td><td class="hide-sm">${esc(p.fields.join(', '))}</td></tr>`;
+      <td class="hide-sm nowrap" title="${esc(p.countries.join(', '))}">${esc(more(p.countries.map(c => ISO[c] || c), 4))}</td><td class="hide-sm fields" title="${esc(p.fields.join(', '))}">${esc(more(p.fields, 1))}</td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
 
@@ -116,10 +118,12 @@ function renderFacets() {
       return `<label class="opt ${!n && !on ? 'zero' : ''}" title="${esc(v)}"><input type="checkbox" data-f="${f}" value="${esc(v)}" ${on ? 'checked' : ''}>${pills ? `<span>${esc(label)} <small>${n}</small></span>` : `<span>${esc(label)}</span><em>${n}</em>`}</label>`;
     }).join('') + (hidden ? `<button class="link more" data-more="${f}">Show all ${values.length}</button>` : limit && expanded.has(f) && !filter ? `<button class="link more" data-more="${f}">Show less</button>` : '');
     $('.n', sec).textContent = sel.size || '';
+    $('.clr', sec).hidden = !sel.size;
     if (sel.size) sec.open = true;
   }
   const app = [state.upcoming, state.scholarship, state.shortlist, state.deadlineBefore, state.tuition < 30000].filter(Boolean).length;
   $('[data-n="app"]').textContent = app || '';
+  $('[data-clear="app"]').hidden = !app;
   $('#apply-filters').textContent = `Show ${current.length} programme${current.length === 1 ? '' : 's'}`;
 }
 
@@ -154,13 +158,14 @@ function syncControls() {
   $('#f-upcoming').checked = state.upcoming;
   $('#f-scholarship').checked = state.scholarship;
   $('#f-shortlist').checked = state.shortlist;
-  $('#f-deadline-before').value = state.deadlineBefore;
+  $('#f-deadline-before').value = state.deadlineBefore.split('-').reverse().join('/');
+  $('#f-deadline-before').removeAttribute('aria-invalid');
   $('#f-tuition').value = state.tuition;
   $('#o-tuition').textContent = state.tuition < 30000 ? eur(state.tuition) : 'any';
   $('#sort').value = $(`#sort option[value=${state.sort}]`) ? state.sort : '';
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === state.view));
   $('.sort').hidden = state.view === 'table';
-  document.querySelector(`[name=cmode][value=${state.cmode}]`).checked = true;
+  document.querySelectorAll('[data-mode]').forEach(r => r.checked = state.matchAll.has(r.dataset.mode) === (r.value === 'all'));
 }
 
 function writeHash() {
@@ -168,7 +173,7 @@ function writeHash() {
   if (state.q) h.set('q', state.q);
   for (const f of FACETS) if (state.sel[f].size) h.set(f, [...state.sel[f]].join('|'));
   for (const k of ['upcoming', 'scholarship', 'shortlist']) if (state[k]) h.set(k, '1');
-  if (state.cmode === 'all') h.set('cmode', 'all');
+  if (state.matchAll.size) h.set('all', [...state.matchAll].join('|'));
   if (state.deadlineBefore) h.set('before', state.deadlineBefore);
   if (state.tuition < 30000) h.set('tuition', state.tuition);
   if (state.sort !== 'deadline') h.set('sort', state.sort);
@@ -183,7 +188,7 @@ function readHash() {
   state.q = (h.get('q') || '').toLowerCase();
   for (const f of FACETS) state.sel[f] = new Set(h.get(f)?.split('|').filter(Boolean) || []);
   for (const k of ['upcoming', 'scholarship', 'shortlist']) state[k] = h.get(k) === '1';
-  state.cmode = h.get('cmode') === 'all' ? 'all' : 'any';
+  state.matchAll = new Set(h.get('all')?.split('|').filter(f => FACETS.includes(f)) || []);
   state.deadlineBefore = h.get('before') || '';
   state.tuition = +h.get('tuition') || 30000;
   state.sort = SORTS[h.get('sort')] ? h.get('sort') : 'deadline';
@@ -246,17 +251,30 @@ function bind() {
   $('#filters').addEventListener('change', e => {
     const el = e.target;
     if (el.dataset.f) el.checked ? state.sel[el.dataset.f].add(el.value) : state.sel[el.dataset.f].delete(el.value);
-    else if (el.name === 'cmode') state.cmode = el.value;
+    else if (el.dataset.mode) el.value === 'all' ? state.matchAll.add(el.dataset.mode) : state.matchAll.delete(el.dataset.mode);
     else if (el.id === 'f-upcoming') state.upcoming = el.checked;
     else if (el.id === 'f-scholarship') state.scholarship = el.checked;
     else if (el.id === 'f-shortlist') state.shortlist = el.checked;
-    else if (el.id === 'f-deadline-before') state.deadlineBefore = el.value;
+    else if (el.id === 'f-deadline-picker') state.deadlineBefore = el.value;
+    else if (el.id === 'f-deadline-before') {
+      const m = el.value.trim().match(/^(\d{1,2})\D(\d{1,2})\D(\d{4})$/), iso = m && `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      if (el.value.trim() && !(iso && !isNaN(new Date(iso)))) return el.setAttribute('aria-invalid', 'true');
+      state.deadlineBefore = iso || '';
+    }
     else return;
     render();
   });
   $('#f-tuition').addEventListener('input', e => { state.tuition = +e.target.value; render(); });
   document.querySelectorAll('.opt-search').forEach(i => i.addEventListener('input', renderFacets));
-  $('#clear').onclick = () => { for (const f of FACETS) state.sel[f].clear(); Object.assign(state, { q: '', upcoming: false, scholarship: false, shortlist: false, deadlineBefore: '', tuition: 30000, cmode: 'any' }); $('#q').value = ''; render(); };
+  const APP_RESET = { upcoming: false, scholarship: false, shortlist: false, deadlineBefore: '', tuition: 30000 };
+  $('#clear').onclick = () => { for (const f of FACETS) state.sel[f].clear(); Object.assign(state, APP_RESET, { q: '', matchAll: new Set() }); $('#q').value = ''; render(); };
+  $('#filters').addEventListener('click', e => {
+    const f = e.target.dataset.clear;
+    if (!f) return;
+    e.preventDefault();
+    f === 'app' ? Object.assign(state, APP_RESET) : state.sel[f].clear();
+    render();
+  });
   const setSort = (key, desc) => { state.sort = key; state.desc = desc; render(); };
   $('#sort').onchange = e => setSort(e.target.value, DESC_FIRST.has(e.target.value));
   $('#results').addEventListener('click', e => {
@@ -265,6 +283,7 @@ function bind() {
   });
   document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { state.view = b.dataset.view; render(); });
   $('#export').onclick = exportCsv;
+  $('#pick-date').onclick = () => { $('#f-deadline-picker').value = state.deadlineBefore; $('#f-deadline-picker').showPicker(); };
   const sheet = open => document.body.classList.toggle('show-filters', open);
   $('#open-filters').onclick = () => sheet(true);
   $('#close-filters').onclick = $('#apply-filters').onclick = $('#backdrop').onclick = () => sheet(false);

@@ -70,22 +70,24 @@ kbd { font: 500 12px/1 Inter, system-ui, sans-serif; padding: 4px 7px; border: 1
 .filters { position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 92px); display: flex; flex-direction: column; }
 .filters-head { display: flex; align-items: center; gap: 8px; padding: 6px 0 10px; font-size: 15px; }
 .filters-head .link { margin-left: auto; font-size: 14px; }
-.filters-body { overflow: auto; overscroll-behavior: contain; padding-right: 6px; margin-right: -6px; scrollbar-width: thin; }
+.filters-body { overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding-right: 4px; scrollbar-width: thin; }
 .filters details { border-top: 1px solid var(--line); padding: 0 0 14px; }
 .filters summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 14px 0 10px; font-size: 14px; font-weight: 600; user-select: none; }
 .filters summary::-webkit-details-marker { display: none; }
 .filters summary::after { content: ""; margin-left: auto; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; }
 .filters details[open] > summary::after { transform: rotate(45deg) translate(-2px, -2px); }
 .filters summary .n:not(:empty) { background: var(--accent); color: var(--on-accent); border-radius: 999px; min-width: 20px; padding: 0 6px; font-size: 12px; line-height: 20px; text-align: center; }
+.filters summary .clr { margin-left: auto; font-size: 13px; font-weight: 500; }
+.filters summary:has(.clr:not([hidden]))::after { margin-left: 6px; }
 .facet-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-.opt-search, .range input[type=date] { flex: 1; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); outline: none; }
-.opt-search:focus, .range input[type=date]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.opt-search { flex: 1; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); outline: none; }
+.opt-search:focus, .date:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .mode { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--panel-2); font-size: 12px; font-weight: 500; }
 .mode label { padding: 4px 9px; border-radius: 7px; cursor: pointer; color: var(--muted); }
 .mode input { display: none; }
 .mode label:has(input:checked) { background: var(--panel); color: var(--text); box-shadow: var(--shadow), 0 0 0 1px var(--line); }
 .opt { display: flex; gap: 10px; align-items: center; padding: 4px 0; cursor: pointer; font-size: 14px; }
-.opt span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.opt span { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .opt em { font-style: normal; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .opt.zero { opacity: .4; }
 .opt input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
@@ -100,7 +102,11 @@ kbd { font: 500 12px/1 Inter, system-ui, sans-serif; padding: 4px 7px; border: 1
 .pills .opt:has(input:checked) small, .toggle:has(input:checked) em { color: inherit; }
 .pills .opt input:focus-visible + span, .toggle input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .range { display: block; font-size: 14px; margin-top: 14px; }
-.range input[type=date] { display: block; width: 100%; margin-top: 6px; }
+.date { position: relative; display: flex; align-items: center; height: 36px; margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.date input { flex: 1; min-width: 0; height: 100%; padding: 0 10px; border: 0; background: none; outline: none; }
+.date input[aria-invalid] { color: var(--bad); }
+.date .icon-btn { width: 32px; height: 32px; }
+.date input[type=date] { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; padding: 0; opacity: 0; pointer-events: none; }
 .range input[type=range] { width: 100%; margin-top: 8px; accent-color: var(--accent); }
 .range output { float: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 .backdrop { display: none; }
@@ -143,7 +149,7 @@ kbd { font: 500 12px/1 Inter, system-ui, sans-serif; padding: 4px 7px; border: 1
 .acr { max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 12px; letter-spacing: .02em; color: var(--accent-text); background: var(--accent-soft); padding: 3px 8px; border-radius: 6px; }
 .card h2 { font-size: 17px; line-height: 1.35; letter-spacing: -.01em; font-weight: 600; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .summary { margin: 0; color: var(--muted); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 4px 0 0; border-radius: 12px; overflow: hidden; background: var(--line); border: 1px solid var(--line); }
+.stats { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1px; margin: 4px 0 0; border-radius: 12px; overflow: hidden; background: var(--line); border: 1px solid var(--line); }
 .stats > div { background: var(--panel-2); padding: 9px 11px; min-width: 0; }
 .stats dt { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stats dd { margin: 1px 0 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -170,6 +176,7 @@ td.prog strong, td.prog span { display: block; }
 td.prog strong { font-weight: 600; }
 td.prog span { font-size: 13px; }
 td .star { width: 28px; height: 28px; }
+td.fields { min-width: 180px; }
 th.sortable button { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
 th.sortable button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 th.sortable i { font-style: normal; opacity: .4; font-size: 10px; }
